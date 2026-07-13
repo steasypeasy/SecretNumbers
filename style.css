@@ -286,3 +286,61 @@ input:focus {
     }
 
 }
+.guess-row {
+
+    display: flex;
+
+    justify-content: center;
+
+    gap: 10px;
+
+    margin: 12px 0;
+
+}
+
+.digit {
+
+    width: 50px;
+
+    height: 50px;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    background: var(--card);
+
+    border: 1px solid var(--border);
+
+    border-radius: var(--radius);
+
+    font-size: 26px;
+
+    font-weight: bold;
+
+}
+.correct {
+
+    background: var(--green);
+
+    border-color: var(--green);
+
+}
+
+.misplaced {
+
+    background: var(--amber);
+
+    border-color: var(--amber);
+
+}
+
+.wrong {
+
+    background: #555;
+
+    border-color: #555;
+
+}

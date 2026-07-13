@@ -83,7 +83,7 @@ function generateSecretCode() {
 }
 submitGuess.addEventListener("click", () => {
 
-    const guess = guessInput.value;
+    const guess = guessInput.value.replace(/\D/g, "");
 
     if (guess.length !== codeLength) {
 
@@ -96,14 +96,75 @@ submitGuess.addEventListener("click", () => {
 
     guessCounter.textContent = `Guesses: ${guessCount}`;
 
-    const guessRow = document.createElement("p");
-    guessRow.textContent = guess;
-    guessHistory.prepend(guessRow);
+    const guessRow = document.createElement("div");
+
+guessRow.classList.add("guess-row");
+
+const result = evaluateGuess(guess);
+
+for (let i = 0; i < guess.length; i++) {
+
+    const digit = document.createElement("div");
+
+    digit.classList.add("digit");
+
+    digit.classList.add(result[i]);
+
+    digit.textContent = guess[i];
+
+    guessRow.appendChild(digit);
+
+}
+
+guessHistory.prepend(guessRow);
 
     guessInput.value = "";
     guessInput.focus();
 
 });
+
+function evaluateGuess(guess) {
+
+    const result = new Array(codeLength).fill("wrong");
+
+    const secretDigits = secretCode.split("");
+
+    const guessDigits = guess.split("");
+
+    // Pass 1: Correct digit, correct position
+    for (let i = 0; i < codeLength; i++) {
+
+        if (guessDigits[i] === secretDigits[i]) {
+
+            result[i] = "correct";
+
+            secretDigits[i] = null;
+            guessDigits[i] = null;
+
+        }
+
+    }
+
+    // Pass 2: Correct digit, wrong position
+    for (let i = 0; i < codeLength; i++) {
+
+        if (guessDigits[i] === null) continue;
+
+        const index = secretDigits.indexOf(guessDigits[i]);
+
+        if (index !== -1) {
+
+            result[i] = "misplaced";
+
+            secretDigits[index] = null;
+
+        }
+
+    }
+
+    return result;
+
+}
 
 function startGameTransition() {
 
@@ -117,3 +178,8 @@ function startGameTransition() {
     }, 800);
 
 }
+guessInput.addEventListener("input", () => {
+
+    guessInput.value = guessInput.value.replace(/\D/g, "");
+
+});
