@@ -1,12 +1,23 @@
 const homeScreen = document.getElementById("home-screen");
 const playScreen = document.getElementById("play-screen");
 const practiceScreen = document.getElementById("practice-screen");
+const gameScreen = document.getElementById("game-screen");
 
 const playButton = document.getElementById("playButton");
+const practiceButton = document.getElementById("practiceButton");
+const lengthButtons = document.querySelectorAll(".length-button");
+const practiceBack = document.getElementById("practiceBack");
 const backHome = document.getElementById("backHome");
 
-const practiceButton = document.getElementById("practiceButton");
-const practiceBack = document.getElementById("practiceBack");
+const guessInput = document.getElementById("guessInput");
+const submitGuess = document.getElementById("submitGuess");
+const guessCounter = document.getElementById("guessCounter");
+const guessHistory = document.getElementById("guessHistory");
+
+
+let secretCode = "";
+let codeLength = 3;
+let guessCount = 0;
 
 function showScreen(screenToShow) {
 
@@ -33,9 +44,55 @@ backHome.addEventListener("click", () => {
 
 });
 
-console.log("Script loaded successfully");
-
 practiceBack.addEventListener("click", () => {
-    console.log("Practice Back clicked");
+
     showScreen(homeScreen);
+});
+
+lengthButtons.forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        codeLength = Number(button.dataset.length);
+
+        generateSecretCode();
+
+    });
+
+});
+function generateSecretCode() {
+
+    secretCode = "";
+
+    for (let i = 0; i < codeLength; i++) {
+
+        secretCode += Math.floor(Math.random() * 10);
+
+    }
+
+    guessCount = 0;
+
+        showScreen(gameScreen);
+
+        console.log("Secret Code:", secretCode);
+
+}
+submitGuess.addEventListener("click", () => {
+
+    const guess = guessInput.value;
+
+    if (guess.length !== codeLength) {
+
+        alert(`Please enter exactly ${codeLength} digits.`);
+
+        return;
+
+    }
+
+    guessCount++;
+
+    guessCounter.textContent = `Guesses: ${guessCount}`;
+
+    console.log("Guess:", guess);
+
 });
