@@ -226,3 +226,63 @@ button:active{
     background: var(--grey);
 
 }
+input {
+
+    width: 100%;
+
+    padding: 18px;
+
+    margin: 20px 0;
+
+    border-radius: var(--radius);
+
+    border: 1px solid var(--border);
+
+    background: var(--card);
+
+    color: white;
+
+    font-size: 24px;
+
+    text-align: center;
+
+    letter-spacing: 8px;
+
+    outline: none;
+
+}
+
+input:focus {
+
+    border-color: var(--green);
+
+}
+
+.loading-dots {
+
+    font-size: 40px;
+
+    letter-spacing: 12px;
+
+    margin: 30px 0;
+
+    animation: pulse 1s infinite;
+
+}
+
+
+@keyframes pulse {
+
+    0% {
+        opacity: 0.3;
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0.3;
+    }
+
+}

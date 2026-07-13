@@ -2,6 +2,7 @@ const homeScreen = document.getElementById("home-screen");
 const playScreen = document.getElementById("play-screen");
 const practiceScreen = document.getElementById("practice-screen");
 const gameScreen = document.getElementById("game-screen");
+const loadingScreen = document.getElementById("loading-screen");
 
 const playButton = document.getElementById("playButton");
 const practiceButton = document.getElementById("practiceButton");
@@ -18,6 +19,9 @@ const guessHistory = document.getElementById("guessHistory");
 let secretCode = "";
 let codeLength = 3;
 let guessCount = 0;
+
+console.log("Loading:", loadingScreen);
+console.log("Game:", gameScreen);
 
 function showScreen(screenToShow) {
 
@@ -72,7 +76,7 @@ function generateSecretCode() {
 
     guessCount = 0;
 
-        showScreen(gameScreen);
+        startGameTransition();
 
         console.log("Secret Code:", secretCode);
 
@@ -84,7 +88,6 @@ submitGuess.addEventListener("click", () => {
     if (guess.length !== codeLength) {
 
         alert(`Please enter exactly ${codeLength} digits.`);
-
         return;
 
     }
@@ -93,6 +96,24 @@ submitGuess.addEventListener("click", () => {
 
     guessCounter.textContent = `Guesses: ${guessCount}`;
 
-    console.log("Guess:", guess);
+    const guessRow = document.createElement("p");
+    guessRow.textContent = guess;
+    guessHistory.prepend(guessRow);
+
+    guessInput.value = "";
+    guessInput.focus();
 
 });
+
+function startGameTransition() {
+
+
+    showScreen(loadingScreen);
+
+    setTimeout(() => {
+
+        showScreen(gameScreen);
+
+    }, 800);
+
+}
