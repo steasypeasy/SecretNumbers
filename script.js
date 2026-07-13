@@ -19,6 +19,7 @@ const guessHistory = document.getElementById("guessHistory");
 let secretCode = "";
 let codeLength = 3;
 let guessCount = 0;
+let gameWon = false;
 
 console.log("Loading:", loadingScreen);
 console.log("Game:", gameScreen);
@@ -75,6 +76,7 @@ function generateSecretCode() {
     }
 
     guessCount = 0;
+    gameWon = false;
 
         startGameTransition();
 
@@ -82,6 +84,8 @@ function generateSecretCode() {
 
 }
 submitGuess.addEventListener("click", () => {
+
+    if (gameWon) return;
 
     const guess = guessInput.value.replace(/\D/g, "");
 
@@ -117,6 +121,18 @@ for (let i = 0; i < guess.length; i++) {
 }
 
 guessHistory.prepend(guessRow);
+
+  if (checkWin(result)) {
+
+        gameWon = true;
+        
+        setTimeout(() => {
+
+            alert(`Congratulations! You cracked the code in ${guessCount} guesses!`);
+
+        }, 200);
+
+    }
 
     guessInput.value = "";
     guessInput.focus();
@@ -178,8 +194,15 @@ function startGameTransition() {
     }, 800);
 
 }
+
 guessInput.addEventListener("input", () => {
 
     guessInput.value = guessInput.value.replace(/\D/g, "");
 
 });
+
+function checkWin(result) {
+
+    return result.every(status => status === "correct");
+
+}
