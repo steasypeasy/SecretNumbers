@@ -46,11 +46,11 @@ body{
 
 }
 
-.container{
+.container {
 
-    width:90%;
-    max-width:420px;
-
+    width: 90%;
+    max-width: 420px;
+    text-align: center;
 }
 
 h1{
@@ -112,18 +112,117 @@ button:active{
 
     margin-top:40px;
 
-}.subtitle{
+}
 
-    text-align:center;
+.subtitle {
 
-    color:var(--secondary-text);
+    text-align: center;
 
-    margin-top:-35px;
+    color: var(--secondary-text);
 
-    margin-bottom:40px;
+    margin-top: -35px;
 
-    letter-spacing:2px;
+    margin-bottom: 40px;
 
-    text-transform:uppercase;
+    letter-spacing: 2px;
 
-    font-size:14px;
+    text-transform: uppercase;
+
+    font-size: 14px;
+
+}
+
+.screen {
+
+    width: 100%;
+    min-height: 100vh;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+}
+
+.hidden {
+
+    display: none;
+
+}
+.secondary-menu {
+
+    margin-top: 35px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 8px;
+
+}
+
+.text-button {
+
+    background: none;
+
+    border: none;
+
+    color: var(--secondary-text);
+
+    font-size: 16px;
+
+    padding: 6px;
+
+    letter-spacing: 1px;
+
+    cursor: pointer;
+
+}
+
+.text-button:hover {
+
+    color: white;
+
+    background: none;
+
+    transform: none;
+
+}
+.logo-dots {
+
+    display: flex;
+
+    justify-content: center;
+
+    gap: 12px;
+
+    margin-bottom: 18px;
+
+}
+
+.dot {
+
+    width: 14px;
+
+    height: 14px;
+
+    border-radius: 50%;
+
+}
+
+.green {
+
+    background: var(--green);
+
+}
+
+.amber {
+
+    background: var(--amber);
+
+}
+
+.grey {
+
+    background: var(--grey);
+
+}

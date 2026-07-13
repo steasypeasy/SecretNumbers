@@ -15,23 +15,75 @@
 
 <body>
 
-<div class="container">
+<div id="home-screen" class="screen">
 
-<h1>SECRET<br>NUMBERS</h1>
+    <div class="container">
 
-<p class="subtitle">
-Crack the Code
-</p>
+    <div class="logo-dots">
 
-<button id="playButton">Play</button>
+    <span class="dot green"></span>
 
-<button>Practice</button>
+    <span class="dot amber"></span>
 
-<button>Statistics</button>
+    <span class="dot grey"></span>
 
-<button>Settings</button>
+</div>
+        <h1>SECRET<br>NUMBERS</h1>
 
-<p class="version">Version 0.1</p>
+        <p class="subtitle">Crack the Code</p>
+
+       <button id="playButton">PLAY</button>
+
+<button id="practiceButton">PRACTICE</button>
+
+<div class="secondary-menu">
+
+    <button class="text-button">Statistics</button>
+
+    <button class="text-button">Settings</button>
+
+</div>
+
+        <p class="version">Version 0.1</p>
+
+    </div>
+
+</div>
+
+
+<div id="play-screen" class="screen hidden">
+
+    <div class="container">
+
+        <h1>PLAY</h1>
+
+        <button id="createGame">Create Game</button>
+
+        <button id="joinGame">Join Game</button>
+
+        <button id="backHome">← Back</button>
+
+    </div>
+
+</div>
+
+<div id="practice-screen" class="screen hidden">
+
+    <div class="container">
+
+        <h1>PRACTICE</h1>
+
+        <p class="subtitle">Choose your code length</p>
+
+        <button class="length-button" data-length="3">3 DIGITS</button>
+        <button class="length-button" data-length="4">4 DIGITS</button>
+        <button class="length-button" data-length="5">5 DIGITS</button>
+        <button class="length-button" data-length="6">6 DIGITS</button>
+        <button class="length-button" data-length="7">7 DIGITS</button>
+
+        <button id="practiceBack">← Back</button>
+
+    </div>
 
 </div>
 
