@@ -3,6 +3,7 @@ const playScreen = document.getElementById("play-screen");
 const practiceScreen = document.getElementById("practice-screen");
 const gameScreen = document.getElementById("game-screen");
 const loadingScreen = document.getElementById("loading-screen");
+const victoryScreen = document.getElementById("victory-screen");
 
 const playButton = document.getElementById("playButton");
 const practiceButton = document.getElementById("practiceButton");
@@ -10,10 +11,17 @@ const lengthButtons = document.querySelectorAll(".length-button");
 const practiceBack = document.getElementById("practiceBack");
 const backHome = document.getElementById("backHome");
 
+//guess screen elements
 const guessInput = document.getElementById("guessInput");
 const submitGuess = document.getElementById("submitGuess");
 const guessCounter = document.getElementById("guessCounter");
 const guessHistory = document.getElementById("guessHistory");
+
+//victory screen elements
+const finalCode = document.getElementById("finalCode");
+const finalGuesses = document.getElementById("finalGuesses");
+const playAgain = document.getElementById("playAgain");
+const victoryHome = document.getElementById("victoryHome");
 
 
 let secretCode = "";
@@ -78,6 +86,12 @@ function generateSecretCode() {
     guessCount = 0;
     gameWon = false;
 
+    guessCounter.textContent = "Guesses: 0";
+
+    guessHistory.innerHTML = "";
+
+    guessInput.value = "";
+
         startGameTransition();
 
         console.log("Secret Code:", secretCode);
@@ -128,12 +142,11 @@ guessHistory.prepend(guessRow);
         
         setTimeout(() => {
 
-            alert(`Congratulations! You cracked the code in ${guessCount} guesses!`);
+        showVictoryScreen();
 
-        }, 200);
+    }, 1000);
 
-    }
-
+}
     guessInput.value = "";
     guessInput.focus();
 
@@ -156,9 +169,7 @@ function evaluateGuess(guess) {
 
             secretDigits[i] = null;
             guessDigits[i] = null;
-
         }
-
     }
 
     // Pass 2: Correct digit, wrong position
@@ -173,36 +184,39 @@ function evaluateGuess(guess) {
             result[i] = "misplaced";
 
             secretDigits[index] = null;
-
         }
-
     }
-
     return result;
-
 }
 
 function startGameTransition() {
 
-
     showScreen(loadingScreen);
-
     setTimeout(() => {
-
         showScreen(gameScreen);
-
     }, 800);
-
 }
 
 guessInput.addEventListener("input", () => {
-
     guessInput.value = guessInput.value.replace(/\D/g, "");
+});
+function checkWin(result) {
+    return result.every(status => status === "correct");
+}
+function showVictoryScreen() {
+    finalCode.textContent = `Secret Code: ${secretCode}`;
+    finalGuesses.textContent = `Solved in ${guessCount} guesses`;
+    showScreen(victoryScreen);
+}
+
+playAgain.addEventListener("click", () => {
+
+    generateSecretCode();
 
 });
 
-function checkWin(result) {
+victoryHome.addEventListener("click", () => {
 
-    return result.every(status => status === "correct");
+    showScreen(homeScreen);
 
-}
+});

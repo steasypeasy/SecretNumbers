@@ -118,11 +118,33 @@
             type="text"
             id="guessInput"
             maxlength="7"
+            inputmode="numeric"
+            autocomplete="off"
             placeholder="Enter your guess">
 
         <button id="submitGuess">SUBMIT</button>
 
         <div id="guessHistory"></div>
+
+    </div>
+
+</div>
+
+<div id="victory-screen" class="screen hidden">
+
+    <div class="container">
+
+        <h1>🎉 CODE CRACKED!</h1>
+
+        <p class="subtitle">Congratulations!</p>
+
+        <p id="finalCode"></p>
+
+        <p id="finalGuesses"></p>
+
+        <button id="playAgain">PLAY AGAIN</button>
+
+        <button id="victoryHome">HOME</button>
 
     </div>
 
