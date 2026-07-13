@@ -372,3 +372,21 @@ input:focus {
 .pop {
     animation: pop 0.35s ease;
 }
+
+.stats-box {
+    margin: 30px 0;
+    text-align: left;
+}
+
+.stats-box p {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 20px;
+}
+
+.stats-box span {
+    font-weight: bold;
+    color: var(--green);
+}

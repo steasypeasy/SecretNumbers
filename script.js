@@ -6,6 +6,7 @@ const gameScreen = document.getElementById("game-screen");
 const loadingScreen = document.getElementById("loading-screen");
 const victoryScreen = document.getElementById("victory-screen");
 const gameOverScreen = document.getElementById("gameover-screen");
+const statisticsScreen = document.getElementById("statistics-screen");
 
 //Button elements
 const playButton = document.getElementById("playButton");
@@ -13,6 +14,9 @@ const practiceButton = document.getElementById("practiceButton");
 const lengthButtons = document.querySelectorAll(".length-button");
 const practiceBack = document.getElementById("practiceBack");
 const backHome = document.getElementById("backHome");
+const statsBack = document.getElementById("statsBack");
+const statisticsButton = document.getElementById("statisticsButton");
+const settingsButton = document.getElementById("settingsButton");
 
 //guess screen elements
 const guessInput = document.getElementById("guessInput");
@@ -35,11 +39,29 @@ const gameOverCode = document.getElementById("gameOverCode");
 const tryAgain = document.getElementById("tryAgain");
 const gameOverHome = document.getElementById("gameOverHome");
 
+//Statistics display elements
+const statsPlayed = document.getElementById("statsPlayed");
+const statsWon = document.getElementById("statsWon");
+const statsRate = document.getElementById("statsRate");
+const statsCurrent = document.getElementById("statsCurrent");
+const statsBest = document.getElementById("statsBest");
+const statsAverage = document.getElementById("statsAverage");
+
 let secretCode = "";
 let codeLength = 3;
 let guessCount = 0;
 let gameWon = false;
 let maxGuesses = 8;
+let statisticsRecorded = false;
+
+//statistics object to track game stats
+let statistics = JSON.parse(localStorage.getItem("statistics")) || {
+    played: 0,
+    won: 0,
+    currentStreak: 0,
+    bestStreak: 0,
+    totalGuesses: 0
+};
 
 console.log("Loading:", loadingScreen);
 console.log("Game:", gameScreen);
@@ -97,6 +119,7 @@ function generateSecretCode() {
 
     guessCount = 0;
     gameWon = false;
+    statisticsRecorded = false;
     switch (codeLength) {
 
         case 3:
@@ -122,7 +145,9 @@ function generateSecretCode() {
     guessInput.value = "";
 
         startGameTransition();
-
+        submitGuess.disabled = false;
+        guessInput.disabled = false;
+        guessInput.value = "";
         console.log("Secret Code:", secretCode);
 
 }
@@ -180,6 +205,7 @@ digits.forEach((digit, index) => {
 
     // Wait for the pop animation before changing screen
     setTimeout(() => {
+        recordGameResult(true, guessCount);
         showVictoryScreen();
     }, 700);
 
@@ -195,6 +221,7 @@ digits.forEach((digit, index) => {
 
     // Wait for the shake animation
     setTimeout(() => {
+        recordGameResult(false, guessCount);
         showGameOverScreen();
     }, 700);
 
@@ -269,7 +296,12 @@ function showVictoryScreen() {
 }
 playAgain.addEventListener("click", () => {
     generateSecretCode();
+    submitGuess.disabled = false;
+    guessInput.disabled = false;
+    guessInput.value = "";
+    guessInput.focus();
 });
+
 victoryHome.addEventListener("click", () => {
     showScreen(homeScreen);
 });
@@ -296,8 +328,60 @@ function showGameOverScreen() {
 
 tryAgain.addEventListener("click", () => {
     generateSecretCode();
+    submitGuess.disabled = false;
+    guessInput.disabled = false;
+    guessInput.value = "";
+    guessInput.focus();
 });
 
 gameOverHome.addEventListener("click", () => {
     showScreen(homeScreen);
 });
+
+statisticsButton.addEventListener("click", () => {
+    updateStatisticsScreen();
+    showScreen(statisticsScreen);
+});
+
+statsBack.addEventListener("click", () => {
+    showScreen(homeScreen);
+
+});
+
+function updateStatisticsScreen() {
+    statsPlayed.textContent = statistics.played;
+    statsWon.textContent = statistics.won;
+    const winRate = statistics.played === 0
+        ? 0
+        : Math.round((statistics.won / statistics.played) * 100);
+    statsRate.textContent = `${winRate}%`;
+    statsCurrent.textContent = statistics.currentStreak;
+    statsBest.textContent = statistics.bestStreak;
+    const average = statistics.won === 0
+        ? 0
+        : (statistics.totalGuesses / statistics.won).toFixed(1);
+    statsAverage.textContent = average;
+}
+
+function saveStatistics() {
+    localStorage.setItem("statistics", JSON.stringify(statistics));
+}
+
+function recordGameResult(won, guessesUsed) {
+
+    if (statisticsRecorded) return;
+    statisticsRecorded = true;
+    statistics.played++;
+    statistics.totalGuesses += guessesUsed;
+
+    if (won) {
+        statistics.won++;
+        statistics.currentStreak++;
+        if (statistics.currentStreak > statistics.bestStreak) {
+            statistics.bestStreak = statistics.currentStreak;
+        }
+    } else {
+        statistics.currentStreak = 0;
+    }
+    saveStatistics();
+}
