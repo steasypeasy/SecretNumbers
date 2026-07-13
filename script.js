@@ -1,10 +1,13 @@
+//Screen elements
 const homeScreen = document.getElementById("home-screen");
 const playScreen = document.getElementById("play-screen");
 const practiceScreen = document.getElementById("practice-screen");
 const gameScreen = document.getElementById("game-screen");
 const loadingScreen = document.getElementById("loading-screen");
 const victoryScreen = document.getElementById("victory-screen");
+const gameOverScreen = document.getElementById("gameover-screen");
 
+//Button elements
 const playButton = document.getElementById("playButton");
 const practiceButton = document.getElementById("practiceButton");
 const lengthButtons = document.querySelectorAll(".length-button");
@@ -16,6 +19,10 @@ const guessInput = document.getElementById("guessInput");
 const submitGuess = document.getElementById("submitGuess");
 const guessCounter = document.getElementById("guessCounter");
 const guessHistory = document.getElementById("guessHistory");
+const guessError = document.getElementById("guessError");
+const revealDelay = 150;
+const revealSpeed = 250;
+const endPause = 800;
 
 //victory screen elements
 const finalCode = document.getElementById("finalCode");
@@ -23,11 +30,16 @@ const finalGuesses = document.getElementById("finalGuesses");
 const playAgain = document.getElementById("playAgain");
 const victoryHome = document.getElementById("victoryHome");
 
+//gameover screen elements
+const gameOverCode = document.getElementById("gameOverCode");
+const tryAgain = document.getElementById("tryAgain");
+const gameOverHome = document.getElementById("gameOverHome");
 
 let secretCode = "";
 let codeLength = 3;
 let guessCount = 0;
 let gameWon = false;
+let maxGuesses = 8;
 
 console.log("Loading:", loadingScreen);
 console.log("Game:", gameScreen);
@@ -85,8 +97,25 @@ function generateSecretCode() {
 
     guessCount = 0;
     gameWon = false;
+    switch (codeLength) {
 
-    guessCounter.textContent = "Guesses: 0";
+        case 3:
+        maxGuesses = 8;
+            break;
+
+        case 4:
+        case 5:
+        maxGuesses = 10;
+            break;
+
+        case 6:
+        case 7:
+        maxGuesses = 12;
+            break;
+
+}
+
+    guessCounter.textContent = `Guesses Remaining: ${maxGuesses}`;
 
     guessHistory.innerHTML = "";
 
@@ -98,75 +127,100 @@ function generateSecretCode() {
 
 }
 submitGuess.addEventListener("click", () => {
-
     if (gameWon) return;
-
-    const guess = guessInput.value.replace(/\D/g, "");
-
+    const guess = guessInput.value.replace(/\D/g, ""); 
+    guessError.textContent = "";   
     if (guess.length !== codeLength) {
-
-        alert(`Please enter exactly ${codeLength} digits.`);
+        guessError.textContent = `Please enter exactly ${codeLength} digits.`;
+        guessInput.classList.add("input-error");
         return;
+}
+    guessCount++;
+    const guessesRemaining = maxGuesses - guessCount;
+        guessCounter.textContent = `Guesses Remaining: ${guessesRemaining}`;
+    const guessRow = document.createElement("div");
+        guessRow.classList.add("guess-row");
+    const result = evaluateGuess(guess);
+    const revealTime = revealDelay + ((codeLength - 1) * revealSpeed);
+        for (let i = 0; i < guess.length; i++) {
+    const digit = document.createElement("div");
+        digit.classList.add("digit");
+        digit.textContent = guess[i];
+        digit.style.visibility = "hidden";
+        guessRow.appendChild(digit);
+}
+guessHistory.prepend(guessRow);
+// Disable input while revealing
+submitGuess.disabled = true;
+guessInput.disabled = true;
+//Reveal the tiles one by one
+const digits = guessRow.querySelectorAll(".digit");
+digits.forEach((digit, index) => {
+    setTimeout(() => {
+        digit.style.visibility = "visible";
+        digit.classList.add(result[index]);
+        digit.classList.add("reveal");
+    }, revealDelay + index * revealSpeed);
+});
+
+// Wait until all tiles have finished revealing
+setTimeout(() => {
+
+    // Check for a win
+    if (checkWin(result)) {
+
+        gameWon = true;
+
+        // Pop all the tiles
+digits.forEach((digit, index) => {
+    setTimeout(() => {
+        digit.classList.add("pop");
+    }, index * 70);
+});
+
+    // Wait for the pop animation before changing screen
+    setTimeout(() => {
+        showVictoryScreen();
+    }, 700);
+
+    return;
 
     }
 
-    guessCount++;
+    // Check for game over
+    if (guessCount >= maxGuesses) {
 
-    guessCounter.textContent = `Guesses: ${guessCount}`;
+    // Shake the whole row
+    guessRow.classList.add("shake");
 
-    const guessRow = document.createElement("div");
+    // Wait for the shake animation
+    setTimeout(() => {
+        showGameOverScreen();
+    }, 700);
 
-guessRow.classList.add("guess-row");
+    return;
 
-const result = evaluateGuess(guess);
+    }
 
-for (let i = 0; i < guess.length; i++) {
+    // Otherwise, continue the game
+    submitGuess.disabled = false;
+    guessInput.disabled = false;
 
-    const digit = document.createElement("div");
-
-    digit.classList.add("digit");
-
-    digit.classList.add(result[i]);
-
-    digit.textContent = guess[i];
-
-    guessRow.appendChild(digit);
-
-}
-
-guessHistory.prepend(guessRow);
-
-  if (checkWin(result)) {
-
-        gameWon = true;
-        
-        setTimeout(() => {
-
-        showVictoryScreen();
-
-    }, 1000);
-
-}
     guessInput.value = "";
     guessInput.focus();
 
+}, revealTime + endPause);
 });
 
 function evaluateGuess(guess) {
-
     const result = new Array(codeLength).fill("wrong");
-
     const secretDigits = secretCode.split("");
-
     const guessDigits = guess.split("");
 
     // Pass 1: Correct digit, correct position
     for (let i = 0; i < codeLength; i++) {
-
         if (guessDigits[i] === secretDigits[i]) {
-
             result[i] = "correct";
-
             secretDigits[i] = null;
             guessDigits[i] = null;
         }
@@ -174,15 +228,10 @@ function evaluateGuess(guess) {
 
     // Pass 2: Correct digit, wrong position
     for (let i = 0; i < codeLength; i++) {
-
         if (guessDigits[i] === null) continue;
-
         const index = secretDigits.indexOf(guessDigits[i]);
-
         if (index !== -1) {
-
             result[i] = "misplaced";
-
             secretDigits[index] = null;
         }
     }
@@ -190,33 +239,65 @@ function evaluateGuess(guess) {
 }
 
 function startGameTransition() {
-
     showScreen(loadingScreen);
     setTimeout(() => {
         showScreen(gameScreen);
     }, 800);
 }
-
 guessInput.addEventListener("input", () => {
     guessInput.value = guessInput.value.replace(/\D/g, "");
+    guessError.textContent = "";
+    guessInput.classList.remove("input-error");
 });
+
 function checkWin(result) {
     return result.every(status => status === "correct");
 }
+
 function showVictoryScreen() {
-    finalCode.textContent = `Secret Code: ${secretCode}`;
+    finalCode.innerHTML = "";
+    for (const number of secretCode) {
+    const digit = document.createElement("div");
+    digit.classList.add("digit");
+    digit.classList.add("correct");
+    digit.textContent = number;
+    finalCode.appendChild(digit);
+
+}
     finalGuesses.textContent = `Solved in ${guessCount} guesses`;
     showScreen(victoryScreen);
 }
-
 playAgain.addEventListener("click", () => {
-
     generateSecretCode();
-
+});
+victoryHome.addEventListener("click", () => {
+    showScreen(homeScreen);
 });
 
-victoryHome.addEventListener("click", () => {
+//gameover functionality
+function showGameOverScreen() {
 
+    gameOverCode.innerHTML = "";
+
+    for (const number of secretCode) {
+
+        const digit = document.createElement("div");
+
+        digit.classList.add("digit");
+        digit.classList.add("secret-digit");
+
+        digit.textContent = number;
+
+        gameOverCode.appendChild(digit);
+
+    }
+    showScreen(gameOverScreen);
+}
+
+tryAgain.addEventListener("click", () => {
+    generateSecretCode();
+});
+
+gameOverHome.addEventListener("click", () => {
     showScreen(homeScreen);
-
 });

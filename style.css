@@ -13,6 +13,7 @@
     --green: #34C759;
     --amber: #FF9F0A;
     --grey: #8E8E93;
+    --error: #ff4d4d;
 
     --button-hover: #3A3A3C;
 
@@ -227,120 +228,147 @@ button:active{
 
 }
 input {
-
     width: 100%;
-
     padding: 18px;
-
-    margin: 20px 0;
-
+    margin: 16px 0 8px;
     border-radius: var(--radius);
-
     border: 1px solid var(--border);
-
     background: var(--card);
-
     color: white;
-
     font-size: 24px;
-
     text-align: center;
-
     letter-spacing: 8px;
-
     outline: none;
-
 }
 
 input:focus {
-
     border-color: var(--green);
-
 }
 
 .loading-dots {
-
     font-size: 40px;
-
     letter-spacing: 12px;
-
     margin: 30px 0;
-
     animation: pulse 1s infinite;
 
 }
 
-
 @keyframes pulse {
-
     0% {
         opacity: 0.3;
     }
-
     50% {
         opacity: 1;
     }
-
     100% {
         opacity: 0.3;
     }
-
 }
+
 .guess-row {
-
     display: flex;
-
     justify-content: center;
-
     gap: 10px;
-
     margin: 12px 0;
-
 }
 
 .digit {
-
     width: 50px;
-
     height: 50px;
-
     display: flex;
-
     justify-content: center;
-
     align-items: center;
-
     background: var(--card);
-
     border: 1px solid var(--border);
-
     border-radius: var(--radius);
-
     font-size: 26px;
-
     font-weight: bold;
-
+    transition: transform 0.25s;
 }
+
 .correct {
-
     background: var(--green);
-
     border-color: var(--green);
-
 }
 
 .misplaced {
-
     background: var(--amber);
-
     border-color: var(--amber);
-
 }
 
 .wrong {
-
     background: #555;
-
     border-color: #555;
+}
 
+.error-message {
+    margin: 6px 0 0;
+    color: var(--error);
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.error-message:empty {
+    display: none;
+}
+
+.input-error {
+    border-color: var(--error);
+    color: var(--error);
+    box-shadow: 0 0 10px rgba(255, 77, 77, 0.6);
+    animation: shake 0.35s;
+}
+
+@keyframes shake {
+    0%   { transform: translateX(0); }
+    20%  { transform: translateX(-6px); }
+    40%  { transform: translateX(6px); }
+    60%  { transform: translateX(-4px); }
+    80%  { transform: translateX(4px); }
+    100% { transform: translateX(0); }
+}
+
+.reveal {
+    animation: flip 0.35s ease;
+}
+
+@keyframes flip {
+    0% {
+        transform: rotateY(90deg);
+    }
+    100% {
+        transform: rotateY(0deg);
+    }
+
+}
+
+.code-display {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 25px 0;
+}
+
+.secret-digit {
+
+    background: var(--card);
+    border: 2px solid var(--border);
+
+}
+
+@keyframes pop {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.15);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.pop {
+    animation: pop 0.35s ease;
 }

@@ -122,6 +122,8 @@
             autocomplete="off"
             placeholder="Enter your guess">
 
+<p id="guessError" class="error-message"></p>
+
         <button id="submitGuess">SUBMIT</button>
 
         <div id="guessHistory"></div>
@@ -138,13 +140,59 @@
 
         <p class="subtitle">Congratulations!</p>
 
-        <p id="finalCode"></p>
+        <div id="finalCode" class="code-display"></div>
 
         <p id="finalGuesses"></p>
 
         <button id="playAgain">PLAY AGAIN</button>
 
         <button id="victoryHome">HOME</button>
+
+    </div>
+
+</div>
+
+<div id="gameover-screen" class="screen hidden">
+
+    <div class="container">
+
+        <h1>GAME OVER</h1>
+
+        <p class="subtitle">Better luck next time!</p>
+
+        <div id="gameOverCode" class="code-display"></div>
+
+        <button id="tryAgain">PLAY AGAIN</button>
+
+        <button id="gameOverHome">HOME</button>
+
+    </div>
+
+</div>
+
+<div id="statistics-screen" class="screen hidden">
+
+    <div class="container">
+
+        <h1>STATISTICS</h1>
+
+        <div class="stats-box">
+
+            <p>Games Played: <span id="statsPlayed">0</span></p>
+
+            <p>Games Won: <span id="statsWon">0</span></p>
+
+            <p>Win Rate: <span id="statsRate">0%</span></p>
+
+            <p>Current Streak: <span id="statsCurrent">0</span></p>
+
+            <p>Best Streak: <span id="statsBest">0</span></p>
+
+            <p>Average Guesses: <span id="statsAverage">0</span></p>
+
+        </div>
+
+        <button id="statsBack">HOME</button>
 
     </div>
 
