@@ -1,6 +1,7 @@
 /* ==========================================
    Secret Numbers - Global Styles
    ========================================== */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
 
 :root {
     --background: #1C1C1E;
@@ -66,37 +67,51 @@ h1{
 
 }
 
-button{
 
-    width:100%;
+button {
 
-    background:var(--card);
+    width: 100%;
 
-    color:var(--text);
+    background: var(--card);
 
-    border:1px solid var(--border);
+    color: var(--text);
 
-    border-radius:var(--radius);
+    border: 1px solid var(--border);
 
-    padding:18px;
+    border-radius: var(--radius);
 
-    margin:14px 0;
+    padding: 18px;
 
-    font-size:22px;
+    margin: 14px 0;
+
+    font-size: 22px;
 
     letter-spacing: 1px;
 
-    transition:.25s;
+    cursor: pointer;
+
+    transition: 
+        transform 0.15s ease,
+        background 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.15s ease;
 
 }
 
-button:hover{
+button:hover {
 
-   background:var(--button-hover);
+    background: var(--button-hover);
 
-    transform:scale(1.02);
+    transform: translateY(-3px);
 
-    border-color:#666;
+    border-color: #666;
+
+}
+
+button:active {
+
+    transform: translateY(1px) scale(0.97);
+
 }
 
 button:active{
@@ -139,8 +154,12 @@ button:active{
     min-height: 100vh;
 
     display: flex;
+
     justify-content: center;
+
     align-items: center;
+
+    animation: fadeIn 0.35s ease;
 
 }
 
@@ -289,6 +308,7 @@ input:focus {
 .correct {
     background: var(--green);
     border-color: var(--green);
+      box-shadow: 0 0 18px rgba(52,199,89,.55);
 }
 
 .misplaced {
@@ -330,17 +350,19 @@ input:focus {
 }
 
 .reveal {
-    animation: flip 0.35s ease;
+    animation: flipTile 0.45s ease forwards;
+    transform-style: preserve-3d;
 }
-
-@keyframes flip {
+@keyframes flipTile {
     0% {
-        transform: rotateY(90deg);
+        transform: rotateX(90deg);
+    }
+    50% {
+        transform: rotateX(-15deg);
     }
     100% {
-        transform: rotateY(0deg);
+        transform: rotateX(0);
     }
-
 }
 
 .code-display {
@@ -389,4 +411,92 @@ input:focus {
 .stats-box span {
     font-weight: bold;
     color: var(--green);
+}
+
+button:active {
+    transform: translateY(1px) scale(0.98);
+}
+
+body {
+    font-family: "Poppins", sans-serif;
+}
+.victory-title {
+    animation: victoryTitle 0.7s ease;
+}
+
+@keyframes victoryTitle {
+
+    0% {
+        opacity: 0;
+        transform: scale(0.7);
+    }
+
+    60% {
+        transform: scale(1.08);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+}
+
+#confetti {
+
+    position: fixed;
+
+    inset: 0;
+
+    pointer-events: none;
+
+    overflow: hidden;
+
+}
+
+.confetti {
+
+    position: absolute;
+
+    width: 10px;
+
+    height: 10px;
+
+    border-radius: 2px;
+
+    animation: fall 2.5s linear forwards;
+
+}
+
+@keyframes fall {
+
+    from {
+
+        transform: translateY(-40px) rotate(0deg);
+
+        opacity: 1;
+
+    }
+
+    to {
+
+        transform: translateY(110vh) rotate(720deg);
+
+        opacity: 0;
+
+    }
+
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    background: #2a2a2a;
+    border-color: #444;
+    color: #777;
+}
+
+button:disabled:hover {
+    transform: none;
+    background: #2a2a2a;
 }

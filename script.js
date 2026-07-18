@@ -24,15 +24,31 @@ const submitGuess = document.getElementById("submitGuess");
 const guessCounter = document.getElementById("guessCounter");
 const guessHistory = document.getElementById("guessHistory");
 const guessError = document.getElementById("guessError");
+
+const guessLimits = {
+    3: 6,
+    4: 8,
+    5: 10,
+    6: 12,
+    7: 12
+};
+
+//Animation timing
 const revealDelay = 150;
 const revealSpeed = 250;
 const endPause = 800;
+const gameTransitionDelay = 800;
+const gameoverScreenDelay = 700;
+const victoryTilePopSpeed = 120;
+const victoryAnimationDelay = 250;
+const confettiDuration = 4000;
 
 //victory screen elements
 const finalCode = document.getElementById("finalCode");
 const finalGuesses = document.getElementById("finalGuesses");
 const playAgain = document.getElementById("playAgain");
 const victoryHome = document.getElementById("victoryHome");
+const confetti = document.getElementById("confetti");
 
 //gameover screen elements
 const gameOverCode = document.getElementById("gameOverCode");
@@ -107,47 +123,34 @@ lengthButtons.forEach(button => {
     });
 
 });
+
+function resetGameUI() {
+    guessHistory.innerHTML = "";
+    guessInput.value = "";
+    guessInput.disabled = false;
+    submitGuess.disabled = true;
+    guessError.textContent = "";
+    guessInput.classList.remove("input-error");
+}
+
+
 function generateSecretCode() {
-
     secretCode = "";
-
     for (let i = 0; i < codeLength; i++) {
-
         secretCode += Math.floor(Math.random() * 10);
-
     }
-
     guessCount = 0;
     gameWon = false;
     statisticsRecorded = false;
-    switch (codeLength) {
-
-        case 3:
-        maxGuesses = 8;
-            break;
-
-        case 4:
-        case 5:
-        maxGuesses = 10;
-            break;
-
-        case 6:
-        case 7:
-        maxGuesses = 12;
-            break;
-
-}
+    maxGuesses = guessLimits[codeLength];
+    console.log("codeLength:", codeLength);
+    console.log("maxGuesses:", maxGuesses);
 
     guessCounter.textContent = `Guesses Remaining: ${maxGuesses}`;
 
-    guessHistory.innerHTML = "";
-
-    guessInput.value = "";
+    resetGameUI();
 
         startGameTransition();
-        submitGuess.disabled = false;
-        guessInput.disabled = false;
-        guessInput.value = "";
         console.log("Secret Code:", secretCode);
 
 }
@@ -191,28 +194,12 @@ digits.forEach((digit, index) => {
 // Wait until all tiles have finished revealing
 setTimeout(() => {
 
-    // Check for a win
+// Check for a win
     if (checkWin(result)) {
-
-        gameWon = true;
-
-        // Pop all the tiles
-digits.forEach((digit, index) => {
-    setTimeout(() => {
-        digit.classList.add("pop");
-    }, index * 70);
-});
-
-    // Wait for the pop animation before changing screen
-    setTimeout(() => {
-        recordGameResult(true, guessCount);
-        showVictoryScreen();
-    }, 700);
-
+    gameWon = true;
+    showVictoryScreen();
     return;
-
-    }
-
+}
     // Check for game over
     if (guessCount >= maxGuesses) {
 
@@ -223,17 +210,16 @@ digits.forEach((digit, index) => {
     setTimeout(() => {
         recordGameResult(false, guessCount);
         showGameOverScreen();
-    }, 700);
+}, gameoverScreenDelay);
 
     return;
 
     }
 
     // Otherwise, continue the game
-    submitGuess.disabled = false;
     guessInput.disabled = false;
-
     guessInput.value = "";
+    submitGuess.disabled = true;
     guessInput.focus();
 
 }, revealTime + endPause);
@@ -269,19 +255,33 @@ function startGameTransition() {
     showScreen(loadingScreen);
     setTimeout(() => {
         showScreen(gameScreen);
-    }, 800);
+        guessInput.focus();
+}, gameTransitionDelay);
 }
 guessInput.addEventListener("input", () => {
     guessInput.value = guessInput.value.replace(/\D/g, "");
     guessError.textContent = "";
     guessInput.classList.remove("input-error");
+    submitGuess.disabled =
+    guessInput.value.length !== codeLength;
 });
+guessInput.addEventListener("keydown", (event) => {
+    if (
+        event.key === "Enter" &&
+        !submitGuess.disabled
+    ) {
+        submitGuess.click();
+    }
+});    
+
 
 function checkWin(result) {
     return result.every(status => status === "correct");
 }
 
 function showVictoryScreen() {
+        setTimeout(() => {
+        recordGameResult(true, guessCount);
     finalCode.innerHTML = "";
     for (const number of secretCode) {
     const digit = document.createElement("div");
@@ -289,21 +289,33 @@ function showVictoryScreen() {
     digit.classList.add("correct");
     digit.textContent = number;
     finalCode.appendChild(digit);
-
 }
+// Pop all the tiles
+const digits = finalCode.querySelectorAll(".digit");
+setTimeout(() => {
+    digits.forEach((digit, index) => {
+        setTimeout(() => {
+            digit.classList.add("pop");
+        }, index * victoryTilePopSpeed);
+    });
+}, victoryAnimationDelay);
     finalGuesses.textContent = `Solved in ${guessCount} guesses`;
     showScreen(victoryScreen);
+    launchConfetti();
+        }, 700);
 }
+
+
+
 playAgain.addEventListener("click", () => {
     generateSecretCode();
-    submitGuess.disabled = false;
-    guessInput.disabled = false;
-    guessInput.value = "";
-    guessInput.focus();
 });
 
 victoryHome.addEventListener("click", () => {
     showScreen(homeScreen);
+
+
+
 });
 
 //gameover functionality
@@ -328,10 +340,6 @@ function showGameOverScreen() {
 
 tryAgain.addEventListener("click", () => {
     generateSecretCode();
-    submitGuess.disabled = false;
-    guessInput.disabled = false;
-    guessInput.value = "";
-    guessInput.focus();
 });
 
 gameOverHome.addEventListener("click", () => {
@@ -384,4 +392,44 @@ function recordGameResult(won, guessesUsed) {
         statistics.currentStreak = 0;
     }
     saveStatistics();
+}
+
+function launchConfetti() {
+
+    confetti.innerHTML = "";
+
+    const colours = [
+        "#34C759",
+        "#FF9F0A",
+        "#FFFFFF",
+        "#8E8E93"
+    ];
+
+    for (let i = 0; i < 200; i++) {
+
+        const piece = document.createElement("div");
+
+        piece.className = "confetti";
+
+        piece.style.left = Math.random() * 100 + "%";
+
+        piece.style.background =
+            colours[Math.floor(Math.random() * colours.length)];
+
+        piece.style.animationDelay =
+            Math.random() * 0.5 + "s";
+
+        piece.style.animationDuration =
+            2 + Math.random() * 2 + "s";
+
+        confetti.appendChild(piece);
+
+    }
+
+    setTimeout(() => {
+
+        confetti.innerHTML = "";
+
+    }, confettiDuration);
+
 }
