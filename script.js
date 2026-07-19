@@ -7,6 +7,13 @@ const loadingScreen = document.getElementById("loading-screen");
 const victoryScreen = document.getElementById("victory-screen");
 const gameOverScreen = document.getElementById("gameover-screen");
 const statisticsScreen = document.getElementById("statistics-screen");
+const settingsScreen = document.getElementById("settings-screen");
+
+//Settings screen elements
+const soundToggle = document.getElementById("soundToggle");
+const confettiToggle = document.getElementById("confettiToggle");
+const animationToggle = document.getElementById("animationToggle");
+const settingsBack = document.getElementById("settingsBack");
 
 //Button elements
 const playButton = document.getElementById("playButton");
@@ -17,6 +24,7 @@ const backHome = document.getElementById("backHome");
 const statsBack = document.getElementById("statsBack");
 const statisticsButton = document.getElementById("statisticsButton");
 const settingsButton = document.getElementById("settingsButton");
+const settingsBackButton = document.getElementById("settingsBack");
 
 //guess screen elements
 const guessInput = document.getElementById("guessInput");
@@ -42,6 +50,7 @@ const gameoverScreenDelay = 700;
 const victoryTilePopSpeed = 120;
 const victoryAnimationDelay = 250;
 const confettiDuration = 4000;
+const LaunchConfettiDelay = 700;
 
 //victory screen elements
 const finalCode = document.getElementById("finalCode");
@@ -49,6 +58,7 @@ const finalGuesses = document.getElementById("finalGuesses");
 const playAgain = document.getElementById("playAgain");
 const victoryHome = document.getElementById("victoryHome");
 const confetti = document.getElementById("confetti");
+const confettiAmount = 200;
 
 //gameover screen elements
 const gameOverCode = document.getElementById("gameOverCode");
@@ -79,8 +89,45 @@ let statistics = JSON.parse(localStorage.getItem("statistics")) || {
     totalGuesses: 0
 };
 
+//Settings
+let settings = JSON.parse(localStorage.getItem("settings")) || {
+    sound: true,
+    confetti: true,
+    animations: true
+};
+
+
+
+// Sound effects
+const sounds = {
+    click: new Audio("sounds/click.mp3"),
+    click2: new Audio("sounds/click2.mp3"),
+    reveal: new Audio("sounds/reveal.mp3"),
+    correct: new Audio("sounds/correct.mp3"),
+    misplaced: new Audio("sounds/misplaced.mp3"),
+    wrong: new Audio("sounds/wrong.mp3"),
+    victory: new Audio("sounds/victory.mp3"),
+    gameOver: new Audio("sounds/gameover.mp3")
+};
+
+// Sound volume settings
+sounds.click.volume = 0.3;
+sounds.reveal.volume = 0.2;
+sounds.correct.volume = 0.5;
+sounds.misplaced.volume = 0.4;
+sounds.victory.volume = 0.7;
+sounds.gameOver.volume = 0.7;
+
+
 console.log("Loading:", loadingScreen);
 console.log("Game:", gameScreen);
+
+function saveSettings() {
+    localStorage.setItem("settings", JSON.stringify(settings));
+}
+
+
+
 
 function showScreen(screenToShow) {
 
@@ -89,33 +136,38 @@ document.querySelectorAll(".screen").forEach(screen => {
     });
 
     screenToShow.classList.remove("hidden");
-
 }
 playButton.addEventListener("click", () => {
-
+    playSound(sounds.click2);
     showScreen(playScreen);
-
 });
 practiceButton.addEventListener("click", () => {
-
+    playSound(sounds.click2);
     showScreen(practiceScreen);
-
 });
 backHome.addEventListener("click", () => {
-
+    playSound(sounds.click2);
     showScreen(homeScreen);
-
 });
 
 practiceBack.addEventListener("click", () => {
-
+    playSound(sounds.click2);
     showScreen(homeScreen);
 });
+settingsButton.addEventListener("click", () => {
+    playSound(sounds.click2);
+    showScreen(settingsScreen);
+});
+settingsBackButton.addEventListener("click", () => {
+    playSound(sounds.click2);
+    showScreen(homeScreen);
+});    
+
 
 lengthButtons.forEach(button => {
 
     button.addEventListener("click", () => {
-
+        playSound(sounds.click2);
         codeLength = Number(button.dataset.length);
 
         generateSecretCode();
@@ -155,6 +207,7 @@ function generateSecretCode() {
 
 }
 submitGuess.addEventListener("click", () => {
+    playSound(sounds.click2);
     if (gameWon) return;
     const guess = guessInput.value.replace(/\D/g, ""); 
     guessError.textContent = "";   
@@ -169,7 +222,9 @@ submitGuess.addEventListener("click", () => {
     const guessRow = document.createElement("div");
         guessRow.classList.add("guess-row");
     const result = evaluateGuess(guess);
-    const revealTime = revealDelay + ((codeLength - 1) * revealSpeed);
+    const revealTime = settings.animations
+    ? revealDelay + ((codeLength - 1) * revealSpeed)
+    : 0;
         for (let i = 0; i < guess.length; i++) {
     const digit = document.createElement("div");
         digit.classList.add("digit");
@@ -178,17 +233,31 @@ submitGuess.addEventListener("click", () => {
         guessRow.appendChild(digit);
 }
 guessHistory.prepend(guessRow);
+
 // Disable input while revealing
 submitGuess.disabled = true;
 guessInput.disabled = true;
-//Reveal the tiles one by one
+
+// Reveal the tiles
 const digits = guessRow.querySelectorAll(".digit");
 digits.forEach((digit, index) => {
+    const delay = settings.animations
+        ? revealDelay + index * revealSpeed
+        : 0;
     setTimeout(() => {
+        if (result[index] === "correct") {
+            playSound(sounds.correct);
+        } else if (result[index] === "misplaced") {
+            playSound(sounds.misplaced);
+//        } else {
+//            playSound(sounds.wrong);
+        }
         digit.style.visibility = "visible";
         digit.classList.add(result[index]);
-        digit.classList.add("reveal");
-    }, revealDelay + index * revealSpeed);
+        if (settings.animations) {
+            digit.classList.add("reveal");
+        }
+    }, delay);
 });
 
 // Wait until all tiles have finished revealing
@@ -271,6 +340,7 @@ guessInput.addEventListener("keydown", (event) => {
         !submitGuess.disabled
     ) {
         submitGuess.click();
+        playSound(sounds.click2);
     }
 });    
 
@@ -300,9 +370,12 @@ setTimeout(() => {
     });
 }, victoryAnimationDelay);
     finalGuesses.textContent = `Solved in ${guessCount} guesses`;
+    playSound(sounds.victory);
     showScreen(victoryScreen);
+    if (settings.confetti) {
     launchConfetti();
-        }, 700);
+}
+        }, LaunchConfettiDelay);
 }
 
 
@@ -312,6 +385,7 @@ playAgain.addEventListener("click", () => {
 });
 
 victoryHome.addEventListener("click", () => {
+    playSound(sounds.click2);
     showScreen(homeScreen);
 
 
@@ -335,23 +409,28 @@ function showGameOverScreen() {
         gameOverCode.appendChild(digit);
 
     }
+    playSound(sounds.gameOver);
     showScreen(gameOverScreen);
 }
 
 tryAgain.addEventListener("click", () => {
+    playSound(sounds.click2);
     generateSecretCode();
 });
 
 gameOverHome.addEventListener("click", () => {
+    playSound(sounds.click2);
     showScreen(homeScreen);
 });
 
 statisticsButton.addEventListener("click", () => {
+    playSound(sounds.click2);
     updateStatisticsScreen();
     showScreen(statisticsScreen);
 });
 
 statsBack.addEventListener("click", () => {
+    playSound(sounds.click2);
     showScreen(homeScreen);
 
 });
@@ -405,7 +484,7 @@ function launchConfetti() {
         "#8E8E93"
     ];
 
-    for (let i = 0; i < 200; i++) {
+    for (let i = 0; i < confettiAmount; i++) {
 
         const piece = document.createElement("div");
 
@@ -433,3 +512,40 @@ function launchConfetti() {
     }, confettiDuration);
 
 }
+
+function playSound(sound) {
+    if (!settings.sound) return;
+    sound.currentTime = 0;
+    sound.play().catch(() => {});
+}
+
+settingsButton.addEventListener("click", () => {
+
+    soundToggle.checked = settings.sound;
+    confettiToggle.checked = settings.confetti;
+    animationToggle.checked = settings.animations;
+
+    showScreen(settingsScreen);
+
+});
+
+soundToggle.addEventListener("change", () => {
+
+    settings.sound = soundToggle.checked;
+    saveSettings();
+
+});
+
+confettiToggle.addEventListener("change", () => {
+
+    settings.confetti = confettiToggle.checked;
+    saveSettings();
+
+});
+
+animationToggle.addEventListener("change", () => {
+
+    settings.animations = animationToggle.checked;
+    saveSettings();
+
+});

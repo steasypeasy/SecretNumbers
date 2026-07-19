@@ -380,6 +380,7 @@ input:focus {
 }
 
 @keyframes pop {
+    
     0% {
         transform: scale(1);
     }
